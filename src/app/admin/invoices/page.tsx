@@ -67,7 +67,7 @@ export default async function AdminInvoicesPage() {
     )
     .order('created_at', { ascending: false });
 
-  const invoices: InvoiceWithClient[] = (invoicesData as InvoiceWithClient[]) ?? [];
+  const invoices: InvoiceWithClient[] = (invoicesData as unknown as InvoiceWithClient[]) ?? [];
 
   return (
     <div className="space-y-6">

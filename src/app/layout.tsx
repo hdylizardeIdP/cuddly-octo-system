@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Chinstrap Tech - Custom Software Solutions",
-  description: "Professional software development services...",
+  description:
+    "Professional software development services. Custom websites, applications, API development, and open source customization.",
 };
 
 export default function RootLayout({
@@ -18,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="antialiased">
+    <html lang="en">
+      <body className="font-sans antialiased">
         {children}
       </body>
     </html>

@@ -101,10 +101,14 @@ export async function POST(request: NextRequest) {
 
       case 'invoice.paid': {
         const stripeInvoice = event.data.object as Stripe.Invoice;
+
+        // In Stripe SDK v20+, subscription lives under parent.subscription_details
+        const subscriptionDetails = stripeInvoice.parent?.subscription_details;
+        const subscriptionRef = subscriptionDetails?.subscription;
         const subscriptionId =
-          typeof stripeInvoice.subscription === 'string'
-            ? stripeInvoice.subscription
-            : stripeInvoice.subscription?.id;
+          typeof subscriptionRef === 'string'
+            ? subscriptionRef
+            : subscriptionRef?.id;
 
         if (subscriptionId) {
           // Find the local subscription by stripe_subscription_id
@@ -115,6 +119,8 @@ export async function POST(request: NextRequest) {
             .single();
 
           if (subscription) {
+            const taxAmount = (stripeInvoice.total ?? 0) - (stripeInvoice.subtotal ?? 0);
+
             // Create an invoice record for the subscription payment
             const { data: invoice } = await supabase
               .from('invoices')
@@ -125,7 +131,7 @@ export async function POST(request: NextRequest) {
                 subscription_id: subscription.id,
                 type: 'recurring',
                 subtotal: stripeInvoice.amount_paid ?? 0,
-                tax: stripeInvoice.tax ?? 0,
+                tax: taxAmount > 0 ? taxAmount : 0,
                 total: stripeInvoice.amount_paid ?? 0,
                 status: 'paid',
                 due_date: new Date().toISOString(),
@@ -136,13 +142,18 @@ export async function POST(request: NextRequest) {
               .single();
 
             if (invoice) {
+              // In Stripe SDK v20+, payment_intent is accessed via payments list
+              const firstPayment = stripeInvoice.payments?.data?.[0];
+              const paymentIntentRef = firstPayment?.payment?.payment_intent;
+              const paymentIntentId =
+                typeof paymentIntentRef === 'string'
+                  ? paymentIntentRef
+                  : paymentIntentRef?.id ?? null;
+
               await supabase.from('payments').insert({
                 invoice_id: invoice.id,
                 amount: stripeInvoice.amount_paid ?? 0,
-                stripe_payment_intent_id:
-                  typeof stripeInvoice.payment_intent === 'string'
-                    ? stripeInvoice.payment_intent
-                    : stripeInvoice.payment_intent?.id ?? null,
+                stripe_payment_intent_id: paymentIntentId,
                 status: 'succeeded',
                 paid_at: new Date().toISOString(),
               });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight, ChevronLeft, Check, Upload, FileText, Loader2 } from 'lucide-react';
@@ -61,7 +61,19 @@ const defaultFormData: FormData = {
   agreedToTerms: false,
 };
 
-export default function RequestQuotePage() {
+export default function RequestQuotePageWrapper() {
+  return (
+    <Suspense fallback={
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="text-gray-500">Loading...</div>
+      </div>
+    }>
+      <RequestQuotePage />
+    </Suspense>
+  );
+}
+
+function RequestQuotePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
 

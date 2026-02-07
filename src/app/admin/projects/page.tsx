@@ -63,7 +63,7 @@ export default async function AdminProjectsPage() {
     )
     .order('created_at', { ascending: false });
 
-  const projects: ProjectWithRelations[] = (projectsData as ProjectWithRelations[]) ?? [];
+  const projects: ProjectWithRelations[] = (projectsData as unknown as ProjectWithRelations[]) ?? [];
 
   return (
     <div className="space-y-6">
