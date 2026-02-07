@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/card';
 import Navbar from '@/components/layout/navbar';
 import Footer from '@/components/layout/footer';
+import AIAssistantWrapper from '@/components/ai-assistant-wrapper';
 
 const services = [
   {
@@ -346,6 +347,9 @@ export default function HomePage() {
       </main>
 
       <Footer />
+
+      {/* Floating AI Assistant */}
+      <AIAssistantWrapper />
     </div>
   );
 }

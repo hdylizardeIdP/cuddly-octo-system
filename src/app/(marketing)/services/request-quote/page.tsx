@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Navbar from '@/components/layout/navbar';
 import Footer from '@/components/layout/footer';
+import AIEstimateDisplay from '@/components/ai-estimate-display';
+import AIAssistant from '@/components/ai-assistant';
 import { createClient } from '@/lib/supabase/client';
 
 const CATEGORIES = [
@@ -382,6 +384,15 @@ function RequestQuotePage() {
           </select>
         </div>
 
+        {/* AI Estimate */}
+        <AIEstimateDisplay
+          title={formData.title}
+          description={formData.description}
+          category={formData.category}
+          budgetMin={formData.budgetMin}
+          budgetMax={formData.budgetMax}
+        />
+
         {/* File attachment placeholder */}
         <div>
           <p className="block text-sm font-medium text-gray-700 mb-1">File Attachments</p>
@@ -572,6 +583,11 @@ function RequestQuotePage() {
       </main>
 
       <Footer />
+
+      {/* Floating AI Assistant */}
+      <AIAssistant
+        projectContext={`Title: ${formData.title}\nCategory: ${formData.category}\nDescription: ${formData.description}\nBudget: $${formData.budgetMin || '?'} - $${formData.budgetMax || '?'}\nTimeline: ${formData.timeline || 'Not specified'}`}
+      />
     </div>
   );
 }

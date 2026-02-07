@@ -13,6 +13,7 @@ A modern services marketplace for custom software development, built with Next.j
 | Payments | Stripe | One-time, recurring, milestone payments |
 | Hosting | Vercel | Free tier with preview deploys |
 | CI/CD | GitHub Actions | Lint, type-check, build on every PR |
+| AI | Anthropic Claude API | Estimation, requirements analysis, chat assistant |
 
 ## Features
 
@@ -23,6 +24,14 @@ A modern services marketplace for custom software development, built with Next.j
 - **Payments** - One-time, recurring subscriptions, and milestone-based billing via Stripe
 - **Multi-provider Ready** - Data model supports adding additional service providers
 - **Responsive** - Mobile-first design with Tailwind CSS
+
+### AI-Powered Features
+
+- **AI Project Estimator** - Instant cost/timeline estimates with suggested milestones, tech stack recommendations, and risk analysis
+- **AI Requirements Assistant** - Floating chat widget that helps visitors articulate their project needs through conversation
+- **AI Requirements Analyzer** - Scores completeness of project descriptions and identifies gaps
+- **AI Auto-Evaluator** - Assesses whether a quote request can be auto-approved or needs human review (admin/provider only)
+- **Autonomous Pipeline** (future) - End-to-end flow: client submits request -> AI estimates -> AI evaluates -> auto-approve if confidence is high -> begin implementation
 
 ## Getting Started
 
