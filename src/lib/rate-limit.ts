@@ -52,9 +52,15 @@ export function rateLimit(
 
 // Extract a rate limit key from a request (IP-based)
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
+  const headers = request.headers;
+  const forwarded = headers.get('x-forwarded-for');
   if (forwarded) {
     return forwarded.split(',')[0].trim();
   }
-  return request.headers.get('x-real-ip') || 'unknown';
+  return (
+    headers.get('x-real-ip') ||
+    headers.get('cf-connecting-ip') ||
+    headers.get('x-vercel-forwarded-for') ||
+    'anonymous-' + Math.random().toString(36).slice(2, 8)
+  );
 }

@@ -15,10 +15,17 @@ export default function LoginPageWrapper() {
   );
 }
 
+function getSafeRedirect(param: string | null): string {
+  if (!param || !param.startsWith('/') || param.startsWith('//')) {
+    return '/dashboard';
+  }
+  return param;
+}
+
 function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirect') || '/dashboard';
+  const redirectTo = getSafeRedirect(searchParams.get('redirect'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

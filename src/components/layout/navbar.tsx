@@ -35,7 +35,11 @@ export default function Navbar({ user }: NavbarProps) {
 
   async function handleSignOut() {
     const supabase = createClient();
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error('Sign out failed:', error.message);
+      return;
+    }
     setAvatarOpen(false);
     setMobileOpen(false);
     router.push('/');
