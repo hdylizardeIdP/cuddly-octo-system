@@ -1,14 +1,31 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
-export default function LoginPage() {
+export default function LoginPageWrapper() {
+  return (
+    <Suspense fallback={<div className="w-full max-w-md px-4 text-center text-gray-500">Loading...</div>}>
+      <LoginPage />
+    </Suspense>
+  );
+}
+
+function getSafeRedirect(param: string | null): string {
+  if (!param || !param.startsWith('/') || param.startsWith('//')) {
+    return '/dashboard';
+  }
+  return param;
+}
+
+function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = getSafeRedirect(searchParams.get('redirect'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -31,7 +48,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push('/dashboard');
+      router.push(redirectTo);
     } catch {
       setError('An unexpected error occurred. Please try again.');
     } finally {
