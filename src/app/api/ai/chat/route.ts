@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAIClient, PROMPTS } from '@/lib/ai/client';
+import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
+  // Rate limit: 20 requests per minute per IP
+  const ip = getClientIp(request);
+  const limit = rateLimit(`ai-chat:${ip}`, { maxRequests: 20, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please try again shortly.' },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = await request.json();
     const { message, projectContext, conversationHistory } = body;

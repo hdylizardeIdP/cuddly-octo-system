@@ -103,7 +103,7 @@ export default function AIAssistant({
       const data = await response.json();
       const assistantMessage: ChatMessage = {
         role: 'assistant',
-        content: data.response || data.message || 'Sorry, I could not generate a response.',
+        content: data.reply || 'Sorry, I could not generate a response.',
       };
 
       const messagesWithReply = [...updatedMessages, assistantMessage];

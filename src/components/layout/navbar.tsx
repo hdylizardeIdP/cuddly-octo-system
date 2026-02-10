@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Menu, X, ChevronDown, LogOut, LayoutDashboard, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { createClient } from '@/lib/supabase/client';
 
 type UserType = {
   id: string;
@@ -23,12 +25,22 @@ const publicLinks = [
 ];
 
 export default function Navbar({ user }: NavbarProps) {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
 
   const navLinks = user
     ? [...publicLinks, { href: '/dashboard', label: 'Dashboard' }]
     : publicLinks;
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setAvatarOpen(false);
+    setMobileOpen(false);
+    router.push('/');
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
@@ -95,26 +107,25 @@ export default function Navbar({ user }: NavbarProps) {
                     Profile
                   </Link>
                   <div className="border-t border-gray-100">
-                    <Link
-                      href="/auth/logout"
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                      onClick={() => setAvatarOpen(false)}
+                    <button
+                      onClick={handleSignOut}
+                      className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                     >
                       <LogOut className="h-4 w-4" />
                       Sign out
-                    </Link>
+                    </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
             <>
-              <Link href="/auth/login">
+              <Link href="/login">
                 <Button variant="ghost" size="sm">
                   Login
                 </Button>
               </Link>
-              <Link href="/auth/register">
+              <Link href="/register">
                 <Button size="sm">Register</Button>
               </Link>
             </>
@@ -163,25 +174,24 @@ export default function Navbar({ user }: NavbarProps) {
                     <p className="text-xs text-gray-500">{user.email}</p>
                   </div>
                 </div>
-                <Link
-                  href="/auth/logout"
-                  className="block w-full"
-                  onClick={() => setMobileOpen(false)}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={handleSignOut}
                 >
-                  <Button variant="outline" size="sm" className="w-full">
-                    <LogOut className="h-4 w-4" />
-                    Sign out
-                  </Button>
-                </Link>
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </Button>
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                <Link href="/auth/login" onClick={() => setMobileOpen(false)}>
+                <Link href="/login" onClick={() => setMobileOpen(false)}>
                   <Button variant="outline" className="w-full">
                     Login
                   </Button>
                 </Link>
-                <Link href="/auth/register" onClick={() => setMobileOpen(false)}>
+                <Link href="/register" onClick={() => setMobileOpen(false)}>
                   <Button className="w-full">Register</Button>
                 </Link>
               </div>
